@@ -9,6 +9,7 @@ export default function Contacts() {
   const [contacts, setContacts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [query, setQuery] = useState("");
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
 
   useEffect(() => {
@@ -46,11 +47,20 @@ export default function Contacts() {
     setContacts((prev) => prev.filter((c) => c._id !== id));
   }
 
+  const filtered = contacts.filter((c) => {
+    const q = query.toLowerCase();
+    return (
+      c.name.toLowerCase().includes(q) ||
+      c.email.toLowerCase().includes(q) ||
+      c.phone.includes(q)
+    );
+  });
+
   return (
     <div className="min-h-screen bg-slate-100">
       <Navbar />
       <main className="max-w-2xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4">
           <h1 className="text-2xl font-bold text-slate-800">My Contacts</h1>
           <button
             onClick={() => setShowForm((v) => !v)}
@@ -59,6 +69,14 @@ export default function Contacts() {
             {showForm ? "Cancel" : "+ Add Contact"}
           </button>
         </div>
+
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search by name, email or phone..."
+          className="w-full border border-slate-300 rounded-lg px-4 py-2 text-sm mb-6 focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white"
+        />
 
         {showForm && (
           <form
@@ -97,11 +115,13 @@ export default function Contacts() {
 
         {loading ? (
           <p className="text-center text-slate-500 mt-12">Loading contacts...</p>
-        ) : contacts.length === 0 ? (
-          <p className="text-center text-slate-400 mt-12">No contacts yet. Add one above.</p>
+        ) : filtered.length === 0 ? (
+          <p className="text-center text-slate-400 mt-12">
+            {query ? `No contacts matching "${query}"` : "No contacts yet. Add one above."}
+          </p>
         ) : (
           <div className="flex flex-col gap-3">
-            {contacts.map((contact) => (
+            {filtered.map((contact) => (
               <ContactCard
                 key={contact._id}
                 contact={contact}
