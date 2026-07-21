@@ -61,7 +61,16 @@ export default function Contacts() {
       <Navbar />
       <main className="max-w-2xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-4">
-          <h1 className="text-2xl font-bold text-slate-800">My Contacts</h1>
+          <div>
+            <h1 className="text-2xl font-bold text-slate-800">My Contacts</h1>
+            {!loading && (
+              <p className="text-sm text-slate-500 mt-0.5">
+                {query
+                  ? `${filtered.length} of ${contacts.length} contacts`
+                  : `${contacts.length} ${contacts.length === 1 ? "contact" : "contacts"}`}
+              </p>
+            )}
+          </div>
           <button
             onClick={() => setShowForm((v) => !v)}
             className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors"
